@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+.env
+*.toml
+*.pem
+*.p8
+secrets*
+docs/evaluation_results.md

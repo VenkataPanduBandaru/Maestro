@@ -1,0 +1,5 @@
+-- Maestro teardown. DEV ONLY. Drops everything setup.sql and data/sample_data.sql created.
+DROP CORTEX SEARCH SERVICE IF EXISTS DEVDIGITALDB.MAESTRO.KB_SEARCH;
+DROP SCHEMA IF EXISTS DEVDIGITALDB.MAESTRO CASCADE;
+-- Only if the app was deployed to Snowflake:
+-- DROP STREAMLIT IF EXISTS DEVDIGITALDB.MAESTRO.MAESTRO_APP;

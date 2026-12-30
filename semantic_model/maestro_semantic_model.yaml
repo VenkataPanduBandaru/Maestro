@@ -1,0 +1,68 @@
+# Cortex Analyst semantic model for the Maestro sample data. UNVERIFIED: not yet uploaded or run.
+# Upload: PUT file://semantic_model/maestro_semantic_model.yaml @DEVDIGITALDB.MAESTRO.MAESTRO_SEMANTIC_STAGE AUTO_COMPRESS=FALSE;
+# The business definitions are deliberately NOT written here, so only the RAG step supplies them.
+name: maestro_sample
+description: Synthetic customers, accounts, transactions and products.
+tables:
+  - name: customers
+    base_table: {database: DEVDIGITALDB, schema: MAESTRO, table: SAMPLE_CUSTOMERS}
+    primary_key: {columns: [CUSTOMER_ID]}
+    dimensions:
+      - {name: customer_id, expr: CUSTOMER_ID, data_type: NUMBER, unique: true}
+      - {name: customer_name, expr: CUSTOMER_NAME, data_type: TEXT}
+      - {name: region, expr: REGION, data_type: TEXT, synonyms: [area]}
+      - {name: tier, expr: TIER, data_type: TEXT}
+    time_dimensions:
+      - {name: signup_date, expr: SIGNUP_DATE, data_type: DATE}
+  - name: accounts
+    base_table: {database: DEVDIGITALDB, schema: MAESTRO, table: SAMPLE_ACCOUNTS}
+    primary_key: {columns: [ACCOUNT_ID]}
+    dimensions:
+      - {name: account_id, expr: ACCOUNT_ID, data_type: NUMBER, unique: true}
+      - {name: customer_id, expr: CUSTOMER_ID, data_type: NUMBER}
+      - {name: status, expr: STATUS, data_type: TEXT}
+      - {name: is_flagged, expr: IS_FLAGGED, data_type: BOOLEAN}
+  - name: transactions
+    base_table: {database: DEVDIGITALDB, schema: MAESTRO, table: SAMPLE_TRANSACTIONS}
+    primary_key: {columns: [TXN_ID]}
+    dimensions:
+      - {name: txn_id, expr: TXN_ID, data_type: NUMBER, unique: true}
+      - {name: account_id, expr: ACCOUNT_ID, data_type: NUMBER}
+      - {name: product_id, expr: PRODUCT_ID, data_type: NUMBER}
+      - {name: txn_type, expr: TXN_TYPE, data_type: TEXT, description: "PURCHASE or REFUND"}
+    time_dimensions:
+      - {name: txn_date, expr: TXN_DATE, data_type: DATE}
+    facts:
+      - {name: amount, expr: AMOUNT, data_type: NUMBER}
+    metrics:
+      - {name: transaction_count, expr: COUNT(TXN_ID), description: "Number of transactions"}
+      - {name: total_amount, expr: SUM(AMOUNT), description: "Sum of transaction amounts"}
+  - name: products
+    base_table: {database: DEVDIGITALDB, schema: MAESTRO, table: SAMPLE_PRODUCTS}
+    primary_key: {columns: [PRODUCT_ID]}
+    dimensions:
+      - {name: product_id, expr: PRODUCT_ID, data_type: NUMBER, unique: true}
+      - {name: product_name, expr: PRODUCT_NAME, data_type: TEXT}
+      - {name: category, expr: CATEGORY, data_type: TEXT}
+    facts:
+      - {name: list_price, expr: LIST_PRICE, data_type: NUMBER}
+relationships:
+  - name: transactions_to_accounts
+    left_table: transactions
+    right_table: accounts
+    relationship_columns: [{left_column: ACCOUNT_ID, right_column: ACCOUNT_ID}]
+    join_type: inner
+    relationship_type: many_to_one
+  - name: accounts_to_customers
+    left_table: accounts
+    right_table: customers
+    relationship_columns: [{left_column: CUSTOMER_ID, right_column: CUSTOMER_ID}]
+    join_type: inner
+    relationship_type: many_to_one
+  - name: transactions_to_products
+    left_table: transactions
+    right_table: products
+    relationship_columns: [{left_column: PRODUCT_ID, right_column: PRODUCT_ID}]
+    join_type: inner
+    relationship_type: many_to_one
+verified_queries: []   # filled from APPROVED_QUERIES after developer confirmation (FR-7.3)
